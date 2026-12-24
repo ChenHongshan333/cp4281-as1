@@ -1,8 +1,6 @@
-<h1 align="center">Photos → Gaussian Splats</h1>
+<h1 align="center">3D Gaussian Splatting from Photos on a Laptop GPU</h1>
 
-<p align="center">
-  <img src="docs/banner.svg" alt="NUS CP4281 Assignment 1: Photos to Gaussian Splats" width="100%">
-</p>
+<p align="center"><b>NUS CP4281 · Assignment 1</b> · AY2026/27 Semester 1</p>
 
 <p align="center">
   <a href="cp4281-as1-report.pdf"><img alt="Report (PDF)" src="https://img.shields.io/badge/Report-PDF-B31B1B?style=for-the-badge&logo=adobeacrobatreader&logoColor=white"></a>
@@ -18,10 +16,6 @@
   <img alt="gsplat 1.5" src="https://img.shields.io/badge/gsplat-1.5-555555?style=flat-square">
 </p>
 
-A reproducible pipeline that turns ordinary photographs into a 3D Gaussian Splatting scene, run entirely on a Windows laptop with an 8 GB RTX 4060. COLMAP recovers camera poses and a sparse point cloud from the photos alone; `gsplat` then optimises millions of Gaussians and renders new viewpoints.
-
-## Demo
-
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/demo/plush_toys.gif" alt="Orbit around the self-captured plush toys scene" width="100%"></td>
@@ -34,6 +28,20 @@ A reproducible pipeline that turns ordinary photographs into a 3D Gaussian Splat
 </table>
 
 <sub>The GIFs are 3× sped-up, downscaled previews of the submitted renders. The linked MP4 files are the originals.</sub>
+
+A reproducible pipeline that turns ordinary photographs into a 3D Gaussian Splatting scene, run entirely on a Windows laptop with an 8 GB RTX 4060. COLMAP recovers camera poses and a sparse point cloud from the photos alone; `gsplat` then optimises millions of Gaussians and renders new viewpoints.
+
+## Contents
+
+- [Highlights](#highlights)
+- [Report](#report)
+- [Reproduction guide](#reproduction-guide)
+  - [Tested system](#tested-system)
+  - [Step 1: create the environment on drive D](#step-1-create-the-environment-on-drive-d)
+  - [Step 2: install PyTorch, gsplat, and COLMAP](#step-2-install-pytorch-gsplat-and-colmap)
+  - [Step 3: reconstruct three sample scenes](#step-3-reconstruct-three-sample-scenes)
+  - [Step 4: reconstruct our own scene](#step-4-reconstruct-our-own-scene)
+  - [Optional extension: lighter training at matched quality](#optional-extension-lighter-training-at-matched-quality)
 
 ## Highlights
 
