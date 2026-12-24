@@ -1,6 +1,6 @@
 # CP4281 Assignment 1: Photos to Gaussian Splats
 
-**Name:** Chen Hongshan<br>**Student ID:** A0311136W <br>**Hardware:** AMD Ryzen 7 8745H, 15.31 GiB RAM, NVIDIA RTX 4060 Laptop GPU (8188 MiB VRAM)
+**Name:** Chen Hongshan<br>**Student ID:** `█████████` <br>**Hardware:** AMD Ryzen 7 8745H, 15.31 GiB RAM, NVIDIA RTX 4060 Laptop GPU (8188 MiB VRAM)
 
 ## 1. Pipeline
 

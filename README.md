@@ -1,10 +1,64 @@
-# CP4281 Assignment 1: Photos to Gaussian Splats
+<h1 align="center">Photos → Gaussian Splats</h1>
 
-This repository contains the reproducible environment and verification for a
-pipeline that uses COLMAP for camera reconstruction and `gsplat` for 3D
-Gaussian Splatting.
+<p align="center">
+  <img src="docs/banner.svg" alt="NUS CP4281 Assignment 1: Photos to Gaussian Splats" width="100%">
+</p>
 
-## Tested system
+<p align="center">
+  <a href="cp4281-as1-report.pdf"><img alt="Report (PDF)" src="https://img.shields.io/badge/Report-PDF-B31B1B?style=for-the-badge&logo=adobeacrobatreader&logoColor=white"></a>
+  <a href="report.md"><img alt="Report (Markdown)" src="https://img.shields.io/badge/Report-Markdown-24292F?style=for-the-badge&logo=markdown&logoColor=white"></a>
+  <a href="docs/demo/plush_toys_orbit_24s.mp4"><img alt="Demo video" src="https://img.shields.io/badge/Demo-Video-0F766E?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="PyTorch 2.7" src="https://img.shields.io/badge/PyTorch-2.7-EE4C2C?style=flat-square&logo=pytorch&logoColor=white">
+  <img alt="CUDA 12.6" src="https://img.shields.io/badge/CUDA-12.6-76B900?style=flat-square&logo=nvidia&logoColor=white">
+  <img alt="COLMAP 3.11" src="https://img.shields.io/badge/COLMAP-3.11-555555?style=flat-square">
+  <img alt="gsplat 1.5" src="https://img.shields.io/badge/gsplat-1.5-555555?style=flat-square">
+</p>
+
+A reproducible pipeline that turns ordinary photographs into a 3D Gaussian Splatting scene, run entirely on a Windows laptop with an 8 GB RTX 4060. COLMAP recovers camera poses and a sparse point cloud from the photos alone; `gsplat` then optimises millions of Gaussians and renders new viewpoints.
+
+## Demo
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/demo/plush_toys.gif" alt="Orbit around the self-captured plush toys scene" width="100%"></td>
+    <td align="center" width="50%"><img src="docs/demo/truck.gif" alt="Smooth orbit around the truck sample scene" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Self-captured scene:</b> 136 photos of plush toys<br><a href="docs/demo/plush_toys_orbit_24s.mp4">▶ Full 24 s video</a></td>
+    <td align="center"><b>Sample scene:</b> <code>truck</code> (Tanks and Temples)<br><a href="docs/demo/truck_smooth_24s.mp4">▶ Full 24 s video</a></td>
+  </tr>
+</table>
+
+<sub>The GIFs are 3× sped-up, downscaled previews of the submitted renders. The linked MP4 files are the originals.</sub>
+
+## Highlights
+
+- **End-to-end on one laptop GPU.** All four scenes were reconstructed on 8 GB of VRAM, with small documented Windows compatibility patches (MSVC flags, COLMAP binary field sizes, nested image paths).
+- **Four scenes, from photos only.** COLMAP registered every image in every scene. The pipeline used only the photographs, not the camera poses supplied with the datasets.
+- **Optional extension: a lighter model at matched quality.** Stopping densification early cut the number of Gaussians, peak memory and model size by about **23%** and training time by **8.7%**. PSNR stayed at 26.08 dB.
+
+| Scene | Images | Training time | Peak VRAM | Gaussians | PSNR / SSIM |
+|---|---:|---:|---:|---:|---:|
+| `truck` | 251 | 39 min | 3.6 GiB | 2.48 M | 26.08 / 0.897 |
+| `train` | 301 | 26 min | 2.0 GiB | 1.33 M | 22.04 / 0.837 |
+| `drjohnson` | 263 | 48 min | 4.5 GiB | 3.08 M | 28.63 / 0.899 |
+| `plush_toys` (own) | 136 | 30 min | 1.6 GiB | 1.02 M | 22.63 / 0.693 |
+
+## Report
+
+The [report (PDF)](cp4281-as1-report.pdf) covers the pipeline design and its use of third-party libraries, screenshots of every scene, cost measurements, what went wrong and how each problem was diagnosed, and the optional lighter-training experiment. A Markdown version is in [report.md](report.md).
+
+---
+
+## Reproduction guide
+
+This section is the original step-by-step log. It covers the environment, installation, and the exact commands used for each scene.
+
+### Tested system
 
 - AMD Ryzen 7 8745H CPU and 15.31 GiB physical RAM
 - Windows with an NVIDIA GeForce RTX 4060 Laptop GPU (8188 MiB VRAM)
@@ -18,7 +72,7 @@ The CUDA version printed by `nvidia-smi` is the maximum CUDA version supported
 by the installed driver. The CUDA runtime bundled with PyTorch and the Toolkit
 used to compile gsplat are both version 12.6 in this setup.
 
-## Step 1: create the environment on drive D
+### Step 1: create the environment on drive D
 
 The following are the exact environment creation commands. Using an explicit
 prefix keeps the large environment off drive C.
@@ -47,9 +101,9 @@ conda env update --prefix "D:\conda-envs\cp4281-as1" --file environment.yml --pr
 `requirements.txt` contains the core pip package versions, while
 `requirements-step3.txt` contains the additional pinned training dependencies.
 
-## Step 2: install PyTorch, gsplat, and COLMAP
+### Step 2: install PyTorch, gsplat, and COLMAP
 
-### Python packages
+#### Python packages
 
 With the D-drive environment activated, install the pinned packages:
 
@@ -75,7 +129,7 @@ compiler. `scripts/patch_gsplat_windows.py` applies the small Windows-specific
 compiler-flag correction before the first CUDA build. It refuses to modify an
 unrecognized gsplat source version.
 
-### COLMAP
+#### COLMAP
 
 The official CUDA-enabled Windows archive used here is
 `colmap-x64-windows-cuda.zip` from the COLMAP 3.11.1 release. These commands
@@ -104,7 +158,7 @@ if (($userPath -split ";") -notcontains $colmap) {
 Close and reopen VS Code after changing PATH. Existing terminals do not receive
 the updated user PATH automatically.
 
-### Build and verify
+#### Build and verify
 
 Run the wrapper from the repository root. It loads the Visual Studio x64 build
 environment, applies the safe gsplat 1.5.3 Windows patch, and performs a real
@@ -128,9 +182,9 @@ The successful output is saved in `step2_verification.txt`. It demonstrates
 that PyTorch sees the NVIDIA GPU, `gsplat.rasterization` executes without error,
 and COLMAP reports its version and CUDA-enabled build.
 
-## Step 3: reconstruct three sample scenes
+### Step 3: reconstruct three sample scenes
 
-### Scene selection and storage
+#### Scene selection and storage
 
 The selected scenes are `truck`, `train`, and `drjohnson`. This gives two
 different outdoor scenes and one indoor scene while requiring only the combined
@@ -162,7 +216,7 @@ model. Only `images` is used as input. The supplied model is deliberately
 ignored because the assignment requires recovering the camera poses with
 COLMAP ourselves.
 
-### COLMAP sparse reconstruction
+#### COLMAP sparse reconstruction
 
 The first scene processed was `truck`, which contains 251 images. Its new
 workspace was created separately from the supplied reconstruction:
@@ -205,7 +259,7 @@ runs these same three stages for a new scene and saves the wall-clock time for
 each stage. It intentionally refuses to reuse a non-empty workspace, preventing
 an old reconstruction from being mistaken for a new run.
 
-### Current `truck` result
+#### Current `truck` result
 
 COLMAP produced two models. They were inspected with:
 
@@ -254,7 +308,7 @@ directory contains all 251 images, and `processed/sparse` contains the adjusted
 `cameras.bin`, `images.bin`, and `points3D.bin` files. The generated `stereo`
 directory is not needed for Gaussian Splatting training.
 
-### Training dependency setup
+#### Training dependency setup
 
 The official gsplat example source matching the installed package version was
 checked out on drive F:
@@ -292,7 +346,7 @@ the Visual Studio x64 build environment before launching the trainer. It also
 places Torch downloads, temporary files, and JIT-compiled CUDA extensions under
 `F:\CP4281-data\cache`.
 
-### `truck` training smoke test
+#### `truck` training smoke test
 
 After applying both Windows fixes, a ten-step smoke test was run to validate the
 entire path from our COLMAP model to CUDA rasterization and held-out evaluation:
@@ -328,7 +382,7 @@ reconstruction` comes from the legacy parser looking for an optional COLMAP
 `project.ini`; the trainer obtains the actual image directory from `data_dir`,
 as confirmed by successfully loading and evaluating all images.
 
-### `truck` final training
+#### `truck` final training
 
 The final model was trained for 30,000 steps with the following command. Only
 the final step was evaluated and saved, avoiding an unnecessary intermediate
@@ -378,7 +432,7 @@ truck, trees, and background geometry and closely matches the held-out image;
 the ground and some fine textures are smoother than the reference. Large
 outputs remain on drive F and are excluded from Git as required.
 
-### Stable submission video
+#### Stable submission video
 
 The trainer's default `interp` trajectory follows the original handheld camera
 poses. It generated only 240 frames (8 seconds at 30 FPS) and retained visible
@@ -410,7 +464,7 @@ stable framing. It contains 720 readable frames at 30 FPS (24.0 seconds), took
 977x544; the H.264 encoder padded the stored video width to 984 pixels. This
 video satisfies the assignment's 20--30 second duration requirement.
 
-### `train` COLMAP reconstruction
+#### `train` COLMAP reconstruction
 
 The second sample scene was reconstructed from its 301 input images with the
 reusable sparse-reconstruction wrapper:
@@ -450,7 +504,7 @@ The complete model was prepared for gsplat with:
 Undistortion took `00:00:04.5943167`. The processed dataset contains all 301
 images and its adjusted `cameras.bin`, `images.bin`, and `points3D.bin` files.
 
-### `train` final training
+#### `train` final training
 
 The scene was trained with the same 30,000-step baseline used for `truck`:
 
@@ -482,7 +536,7 @@ powershell -ExecutionPolicy Bypass `
 The run produced a final checkpoint, 38 paired validation renders, evaluation
 statistics, and the default trajectory preview.
 
-### `train` stable submission video and artifacts
+#### `train` stable submission video and artifacts
 
 The ellipse trajectory that worked for the compact `truck` scene was not
 suitable for the long `train` scene. It moved outside the region covered by the
@@ -519,7 +573,7 @@ undercarriage, thin structures, and novel views between captured cameras are
 particularly susceptible. This is retained as an honest reconstruction
 weakness for the report's failure analysis.
 
-### `drjohnson` COLMAP reconstruction
+#### `drjohnson` COLMAP reconstruction
 
 The third sample is an indoor scene containing 263 images. Its sparse
 reconstruction was run with:
@@ -560,7 +614,7 @@ The complete model was prepared for training with:
 Undistortion took `00:00:06.7060572`. The processed dataset contains all 263
 images and the adjusted COLMAP binary model.
 
-### `drjohnson` first training attempt: out of memory
+#### `drjohnson` first training attempt: out of memory
 
 The first 30,000-step attempt used the same baseline densification schedule as
 the outdoor scenes, with refinement planned through step 15,000. It terminated
@@ -583,7 +637,7 @@ Optimization then continues to step 30,000 without further Gaussian growth.
 Final evaluation and checkpointing are performed at step 30,000, and video
 rendering is deferred to the separate stable-path renderer.
 
-### `drjohnson` memory-safe training result
+#### `drjohnson` memory-safe training result
 
 The scene was restarted from the beginning after closing other GPU-heavy
 applications. The successful retry stopped densification at step 8,000 and
@@ -622,7 +676,7 @@ statistics. Compared with the failed attempt, stopping refinement at step 8,000
 kept the Gaussian count and memory usage bounded while allowing the remaining
 optimization steps to improve the fixed representation.
 
-### `drjohnson` stable handheld video
+#### `drjohnson` stable handheld video
 
 The first stable-path attempt used one fixed up vector for every frame. This is
 invalid for this indoor capture because several cameras look nearly parallel to
@@ -665,9 +719,9 @@ padding gives a stored size of 1336x880. The accompanying JSON records the
 checkpoint, path type, selected capture segment, focus point, resolution,
 duration, and rendering wall time.
 
-## Step 4: reconstruct our own scene
+### Step 4: reconstruct our own scene
 
-### Capture and input checks
+#### Capture and input checks
 
 The self-captured scene is a static arrangement of plush toys on a bed. It was
 photographed handheld from different sides and at multiple heights, with the
@@ -683,7 +737,7 @@ resolutions: 110 images at 4032x3024 and 26 at 5712x4284. Next time, one camera
 resolution and focus/exposure setting should be locked for the entire capture,
 and every frame should be checked for hands and subject blur.
 
-### COLMAP failure and mixed-resolution fix
+#### COLMAP failure and mixed-resolution fix
 
 The first COLMAP attempt incorrectly forced all images to share one camera
 model. It reconstructed only the first 22 images (`IMG_2315.jpg` through
@@ -745,7 +799,7 @@ pixels for safer training on the 8 GiB GPU:
 The processed dataset contains all 136 images at 1600x1200. Its creation took
 approximately 25 seconds based on the output timestamps.
 
-### gsplat path compatibility fix and training
+#### gsplat path compatibility fix and training
 
 The initial smoke test loaded both cameras but failed before training with
 `KeyError: '4032x3024/IMG_2337.jpg'`. COLMAP records nested paths with forward
@@ -791,7 +845,7 @@ blend together. These effects are consistent with limited view coverage,
 repetitive texture, shallow focus in some source images, and interpolation
 between captured viewpoints.
 
-### Final `plush_toys` video
+#### Final `plush_toys` video
 
 Because this is a compact object-centered capture, a constant-speed ellipse is
 appropriate. The radius was reduced to 0.85 of the estimated capture extent to
@@ -815,7 +869,7 @@ video with 720 readable frames at 30 FPS (24.0 seconds), a resolution of
 trajectory looks continuously at the reconstructed focus point and is
 arc-length resampled for smooth, near-constant camera speed.
 
-## Optional extension: lighter training at matched quality
+### Optional extension: lighter training at matched quality
 
 The default `truck` run refines and densifies the representation until step
 15,000. To measure whether stopping densification earlier could reduce resource
