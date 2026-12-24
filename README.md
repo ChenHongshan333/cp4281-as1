@@ -40,7 +40,7 @@ A reproducible pipeline that turns ordinary photographs into a 3D Gaussian Splat
   - [Step 1: create the environment on drive D](#step-1-create-the-environment-on-drive-d)
   - [Step 2: install PyTorch, gsplat, and COLMAP](#step-2-install-pytorch-gsplat-and-colmap)
   - [Step 3: reconstruct three sample scenes](#step-3-reconstruct-three-sample-scenes)
-  - [Step 4: reconstruct our own scene](#step-4-reconstruct-our-own-scene)
+  - [Step 4: reconstruct my own scene](#step-4-reconstruct-my-own-scene)
   - [Optional extension: lighter training at matched quality](#optional-extension-lighter-training-at-matched-quality)
 
 ## Highlights
@@ -727,7 +727,7 @@ padding gives a stored size of 1336x880. The accompanying JSON records the
 checkpoint, path type, selected capture segment, focus point, resolution,
 duration, and rendering wall time.
 
-### Step 4: reconstruct our own scene
+### Step 4: reconstruct my own scene
 
 #### Capture and input checks
 
