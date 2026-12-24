@@ -1,6 +1,6 @@
 <h1 align="center">3D Gaussian Splatting from Photos on a Laptop GPU</h1>
 
-<p align="center"><b>NUS CP4281 · Assignment 1</b> · AY2026/27 Semester 1</p>
+<p align="center"><b>CP4281 (AI for grapphics, AY2026/27 Semester 1) Assignment 1</b></p>
 
 <p align="center">
   <a href="cp4281-as1-report.pdf"><img alt="Report (PDF)" src="https://img.shields.io/badge/Report-PDF-B31B1B?style=for-the-badge&logo=adobeacrobatreader&logoColor=white"></a>
